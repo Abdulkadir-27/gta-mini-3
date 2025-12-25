@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTA VER 10 - LOADING</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #000;
+            font-family: 'Arial Black', sans-serif; color: white;
+        }
+
+        /* KARARMA EFEKTİ */
+        #fade-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 999; pointer-events: none;
+            transition: opacity 1.5s ease; opacity: 0;
+        }
+
+        /* 1. BAŞLATMA EKRANI */
+        #start-screen {
+            position: fixed; width: 100%; height: 100%;
+            background: url('https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJndXp4amF3eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/QU9B9T48wU5K5R6T3i/giphy.gif') no-repeat center center;
+            background-size: cover; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 500;
+        }
+
+        #play-btn {
+            padding: 25px 80px; font-size: 2.5rem; color: #ff0;
+            border: 5px solid #ff0; background: rgba(0,0,0,0.8);
+            cursor: pointer; text-transform: uppercase; transition: 0.3s;
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+        }
+        #play-btn:hover { background: #ff0; color: #000; scale: 1.1; }
+
+        /* 2. VİDEOLU YÜKLEME EKRANI */
+        #loading-screen {
+            position: fixed; width: 100%; height: 100%; z-index: 100;
+            display: none; background: #000;
+        }
+
+        #slideshow {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%; min-height: 100%; z-index: 10;
+            background-size: cover; background-position: center;
+            transition: opacity 1s ease;
+        }
+
+        /* SOL ALT İPUÇLARI (GTA STİLİ) */
+        .info-box {
+            position: absolute; bottom: 5%; left: 3%;
+            max-width: 400px; border-left: 8px solid #ff0;
+            padding: 10px 20px; background: rgba(0,0,0,0.6);
+            z-index: 120;
+        }
+        .info-box h1 { margin: 0; font-size: 1.8rem; color: #ff0; }
+        #tip-text { margin: 5px 0 0 0; font-size: 1rem; font-family: sans-serif; font-weight: bold; }
+
+        /* SAĞ ALT LOADER */
+        .loading-footer {
+            position: absolute; bottom: 40px; right: 40px;
+            display: flex; flex-direction: column; align-items: flex-end; z-index: 130;
+        }
+        .loader-icon {
+            width: 70px; height: 70px;
+            border: 10px solid rgba(255,255,255,0.1);
+            border-top: 10px solid #ff0; border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 15px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #skip-btn {
+            display: none; padding: 10px 25px; background: white;
+            color: black; border: none; font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="fade-overlay"></div>
+
+    <div id="start-screen">
+        <button id="play-btn" onclick="initLoading()">BAŞLA</button>
+    </div>
+
+    <div id="loading-screen">
+        <div id="slideshow"></div>
+        
+        <div class="info-box">
+            <h1>GTA: VER 10</h1>
+            <p id="tip-text">Yükleniyor...</p>
+        </div>
+
+        <div class="loading-footer">
+            <div class="loader-icon"></div>
+            <button id="skip-btn" onclick="openGame()">İLERİ >></button>
+        </div>
+    </div>
+
+    <audio id="gtaMusic" src="Ver 10 ( Ben 10 edit ) (mp3cut.net).mp3"></audio>
+
+    <script>
+        const tips = [
+            "İPUCU: '0' tuşuyla Süper Saiyan olup ölümsüzlüğü tadın!",
+            "İPUCU: Hızlı kaçışlar için 'T' ile portal açmayı unutmayın.",
+            "İPUCU: Paranızı Kripto uygulamasında katlayabilirsiniz.",
+            "İPUCU: Polisler peşindeyse hızlı bir araba bul ve uzaklaş!",
+            "İPUCU: 'Q' Kamehameha sadece Süper Saiyan modunda çalışır."
+        ];
+
+        const images = [
+            "Ekran görüntüsü 2025-12-25 125706.png",
+            "Ekran görüntüsü 2025-12-25 125726.png",
+            "Ekran görüntüsü 2025-12-25 125804.png",
+            "Ekran görüntüsü 2025-12-25 125828.png",
+            "Ekran görüntüsü 2025-12-25 125838.png",
+            "Ekran görüntüsü 2025-12-25 125847.png",
+            "Gemini_Generated_Image_3e9h7i3e9h7i3e9.png"
+        ];
+
+        const music = document.getElementById('gtaMusic');
+        const fade = document.getElementById('fade-overlay');
+        const tipEl = document.getElementById('tip-text');
+        const slideshowEl = document.getElementById('slideshow');
+        const gameUrl = "https://abdulkadir-27.github.io/mini-gta-/";
+
+        function initLoading() {
+            // Fade-out efektiyle geçiş yap
+            fade.style.opacity = 1;
+            
+            setTimeout(() => {
+                document.getElementById('start-screen').style.display = 'none';
+                document.getElementById('loading-screen').style.display = 'block';
+                fade.style.opacity = 0;
+                
+                music.play().catch(() => console.log("Müzik için etkileşim lazım."));
+
+                // Slayt gösterisini başlat
+                let currentImage = 0;
+                slideshowEl.style.backgroundImage = `url('${images[currentImage]}')`;
+                setInterval(() => {
+                    currentImage = (currentImage + 1) % images.length;
+                    slideshowEl.style.opacity = 0;
+                    setTimeout(() => {
+                        slideshowEl.style.backgroundImage = `url('${images[currentImage]}')`;
+                        slideshowEl.style.opacity = 1;
+                    }, 1000);
+                }, 5000); // Her 5 saniyede bir slayt değiştir, 1 saniye fade ile
+
+                // İpuçlarını değiştir
+                let i = 0;
+                setInterval(() => {
+                    i = (i + 1) % tips.length;
+                    tipEl.innerText = tips[i];
+                }, 4000);
+
+                // 20 saniye sonra butonu göster
+                setTimeout(() => {
+                    document.getElementById('skip-btn').style.display = 'block';
+                }, 20000);
+
+            }, 1500);
+        }
+
+        function openGame() {
+            fade.style.opacity = 1;
+            setTimeout(() => {
+                window.location.href = gameUrl;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
